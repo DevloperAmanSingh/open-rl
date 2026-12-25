@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from open_rl.sandbox.base import SandboxSpec
-from open_rl.sandbox.docker import DockerBackend
+from open_rl.sandbox.docker import MAX_OUTPUT_BYTES, DockerBackend
 
 pytestmark = pytest.mark.skipif(
     shutil.which("docker") is None
@@ -51,6 +51,15 @@ def test_timeout_stops_the_command_inside_the_sandbox():
         assert sleeping.stdout.strip() == "1"
         # A command that exits 124 by itself is not a timeout.
         assert not (await sandbox.exec("exit 124", timeout_sec=30)).timed_out
+
+    in_sandbox(SandboxSpec(docker_image=IMAGE), check)
+
+
+def test_huge_output_is_capped():
+    async def check(sandbox):
+        result = await sandbox.exec("head -c 5000000 /dev/zero | tr '\\0' x; echo end >&2")
+        assert len(result.stdout) == MAX_OUTPUT_BYTES
+        assert (result.stderr.strip(), result.return_code) == ("end", 0)
 
     in_sandbox(SandboxSpec(docker_image=IMAGE), check)
 

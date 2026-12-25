@@ -11,23 +11,37 @@ from open_rl.sandbox.base import ExecResult, SandboxError, SandboxSpec
 
 # Exit codes of the `timeout` command: 124 when it stopped the command, 137 when it had to kill it.
 _TIMEOUT_EXIT_CODES = (124, 137)
+# Output kept per stream. The rest is read and dropped, so a noisy command can't fill memory.
+MAX_OUTPUT_BYTES = 1_000_000
+
+
+async def _read_capped(stream: asyncio.StreamReader) -> str:
+    """Read stream to its end, keeping only the first MAX_OUTPUT_BYTES."""
+    kept = bytearray()
+    while chunk := await stream.read(65536):
+        kept += chunk[: MAX_OUTPUT_BYTES - len(kept)]
+    return kept.decode(errors="replace")
 
 
 async def _docker(*args: str, timeout_sec: float | None = None) -> ExecResult:
     process = await asyncio.create_subprocess_exec(
         "docker", *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
     )
+    assert process.stdout and process.stderr
     try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout_sec)
+        stdout, stderr, return_code = await asyncio.wait_for(
+            asyncio.gather(
+                _read_capped(process.stdout), _read_capped(process.stderr), process.wait()
+            ),
+            timeout_sec,
+        )
     except TimeoutError:
         return ExecResult("", "", -1, timed_out=True)
     finally:
         if process.returncode is None:  # timed out, or the caller was cancelled
             process.kill()
             await process.wait()
-    return ExecResult(
-        stdout.decode(errors="replace"), stderr.decode(errors="replace"), process.returncode or 0
-    )
+    return ExecResult(stdout, stderr, return_code)
 
 
 async def _docker_checked(*args: str, timeout_sec: float | None = None) -> str:
