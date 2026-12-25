@@ -20,9 +20,11 @@ async def _docker(*args: str, timeout_sec: float | None = None) -> ExecResult:
     try:
         stdout, stderr = await asyncio.wait_for(process.communicate(), timeout_sec)
     except TimeoutError:
-        process.kill()
-        await process.wait()
         return ExecResult("", "", -1, timed_out=True)
+    finally:
+        if process.returncode is None:  # timed out, or the caller was cancelled
+            process.kill()
+            await process.wait()
     return ExecResult(
         stdout.decode(errors="replace"), stderr.decode(errors="replace"), process.returncode or 0
     )
