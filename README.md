@@ -9,7 +9,7 @@ open-rl: a small, hackable RL framework for LLM agents
 open-rl trains LLM agents with reinforcement learning on tasks that run in sandboxes.
 Version one runs on a single machine as one program.
 
-Status: early. The sandbox works. The agent loop, trainer and orchestrator are not built yet.
+Status: early. The sandbox and the agent loop work. The trainer and orchestrator are not built yet.
 
 - **Harbor tasks.** Runs tasks in the Harbor format.
 - **Swappable parts.** The trainer and the sandbox are interfaces, picked in the config file.
