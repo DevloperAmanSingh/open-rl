@@ -24,9 +24,12 @@ def say(text: str) -> Message:
 class ScriptedPolicy:
     """Replies with the given messages in order, then raises ContextLengthError."""
 
-    def __init__(self, replies: list[Message], finish_reason: str = "stop") -> None:
+    def __init__(
+        self, replies: list[Message], finish_reason: str = "stop", parse_error: str | None = None
+    ) -> None:
         self.replies = list(replies)
         self.finish_reason = finish_reason
+        self.parse_error = parse_error
         self.seen: list[list[Message]] = []  # the conversation at each call
 
     async def sample(self, messages, tools, *, max_tokens, temperature) -> Sample:
@@ -35,7 +38,7 @@ class ScriptedPolicy:
             raise ContextLengthError
         n = len(self.seen)
         turn = Turn((1,) * n, (2,), (-0.5,), self.finish_reason, policy_version=0)
-        return Sample(turn, self.replies.pop(0))
+        return Sample(turn, self.replies.pop(0), self.parse_error)
 
 
 class FakeSandbox:

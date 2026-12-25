@@ -63,6 +63,9 @@ async def run_agent(
         if sample.turn.finish_reason == "length":
             episode.stop_reason = "length"  # the reply was cut off, so it can't be acted on
             return
+        if sample.parse_error:
+            episode.stop_reason = "parse_error"
+            return
         tool_calls = sample.message.get("tool_calls") or []
         if not tool_calls:
             episode.stop_reason = "done"

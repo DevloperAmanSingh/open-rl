@@ -39,6 +39,11 @@ def test_a_cut_off_reply_ends_the_episode_without_running_it():
     assert (episode.stop_reason, len(episode.turns), sandbox.commands) == ("length", 1, [])
 
 
+def test_an_unparseable_reply_ends_the_episode_without_running_it():
+    episode, sandbox = run(ScriptedPolicy([bash("ls")], parse_error="bad tool call"))
+    assert (episode.stop_reason, len(episode.turns), sandbox.commands) == ("parse_error", 1, [])
+
+
 def test_a_full_context_ends_the_episode_and_keeps_the_turns():
     episode, _ = run(ScriptedPolicy([bash("ls")]))
     assert (episode.stop_reason, len(episode.turns)) == ("context", 1)
