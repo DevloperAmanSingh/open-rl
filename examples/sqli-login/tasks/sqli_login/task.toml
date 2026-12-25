@@ -1,0 +1,19 @@
+schema_version = "1.4"
+artifacts = ["/app/login.py"]    # the only thing the grader receives
+
+[task]
+name = "open-rl/sqli-login"
+description = "Fix SQL injection in a login function"
+keywords = ["security", "sqli"]
+
+[metadata]
+difficulty = "easy"
+category = "security"
+
+[agent]
+network_mode = "no-network"
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"    # grade in a fresh container
+timeout_sec = 120.0
