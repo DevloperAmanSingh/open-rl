@@ -7,6 +7,10 @@ from typing import Literal, Protocol
 NetworkMode = Literal["public", "no-network"]
 
 
+class SandboxError(Exception):
+    """The sandbox itself failed: it could not start, copy a file or stop."""
+
+
 @dataclass(frozen=True)
 class ExecResult:
     stdout: str
