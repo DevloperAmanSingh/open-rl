@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from open_rl.env.agent import AgentConfig
+from open_rl.orchestrator.eval import EvalConfig
 from open_rl.orchestrator.orchestrator import OrchestratorConfig
 
 
@@ -33,6 +34,7 @@ class RLConfig:
     sandbox: SandboxConfig = field(default_factory=SandboxConfig)
     agent: AgentConfig = field(default_factory=AgentConfig)
     orchestrator: OrchestratorConfig = field(default_factory=OrchestratorConfig)
+    eval: EvalConfig = field(default_factory=EvalConfig)
 
 
 _SECTIONS = {
@@ -40,6 +42,7 @@ _SECTIONS = {
     "sandbox": SandboxConfig,
     "agent": AgentConfig,
     "orchestrator": OrchestratorConfig,
+    "eval": EvalConfig,
 }
 
 

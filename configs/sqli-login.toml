@@ -1,4 +1,5 @@
-# Train on the example task: uv run rl configs/sqli-login.toml
+# Train on the example task:  uv run rl configs/sqli-login.toml
+# Score a model on it:        uv run eval configs/sqli-login.toml
 tasks = "../tasks"
 
 [trainer]
@@ -19,4 +20,8 @@ temperature = 1.0
 group_size = 8          # attempts per task
 groups_per_batch = 1    # tasks per weight update
 max_steps = 3
+max_parallel_rollouts = 8
+
+[eval]
+attempts_per_task = 8
 max_parallel_rollouts = 8

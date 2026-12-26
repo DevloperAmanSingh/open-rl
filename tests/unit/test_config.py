@@ -13,6 +13,7 @@ def test_loads_the_example_config():
     assert (config.trainer.backend, config.trainer.model) == ("tinker", "Qwen/Qwen3.5-4B")
     assert (config.orchestrator.group_size, config.orchestrator.max_steps) == (8, 3)
     assert (config.agent.max_turns, config.agent.command_timeout_sec) == (15, 120.0)
+    assert config.eval.attempts_per_task == 8
 
 
 @pytest.mark.parametrize(
