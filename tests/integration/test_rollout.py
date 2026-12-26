@@ -17,7 +17,7 @@ pytestmark = pytest.mark.skipif(
     reason="Docker is not running",
 )
 
-EXAMPLE = Path(__file__).parents[2] / "examples" / "sqli-login" / "tasks" / "sqli_login"
+EXAMPLE = Path(__file__).parents[2] / "tasks" / "sqli_login"
 FIX = (EXAMPLE / "solution" / "login.py").read_text()
 
 

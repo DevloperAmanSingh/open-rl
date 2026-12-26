@@ -5,7 +5,7 @@ import pytest
 
 from open_rl.env.harbor import UnsupportedTaskError, load_task, load_tasks
 
-TASKS = Path(__file__).parents[2] / "examples" / "sqli-login" / "tasks"
+TASKS = Path(__file__).parents[2] / "tasks"
 
 
 def test_loads_the_example_task():

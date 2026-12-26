@@ -32,7 +32,7 @@ uv sync --extra tinker   # also the Tinker trainer
 The repository ships one example task, a login function with a SQL injection bug. `check` runs the task's own solution and a do-nothing agent, and grades both:
 
 ```bash
-uv run check examples/sqli-login/tasks
+uv run check tasks
 ```
 
 ```
@@ -47,13 +47,13 @@ Point it at a folder of tasks to check them all. Logs from each run are saved un
 Training needs the `tinker` extra and a [Tinker](https://tinker-docs.thinkingmachines.ai) API key in `TINKER_API_KEY`. Tinker hosts the model and runs sampling and weight updates, so no local GPU is needed.
 
 ```bash
-uv run rl examples/sqli-login/rl.toml
+uv run rl configs/sqli-login.toml
 ```
 
 A run is described by one TOML file:
 
 ```toml
-tasks = "tasks"          # a task folder or a folder of tasks, relative to this file
+tasks = "../tasks"       # a task folder or a folder of tasks, relative to this file
 
 [trainer]
 backend = "tinker"
@@ -125,7 +125,7 @@ class GivesUp:
         return Sample(turn, {"role": "assistant", "content": "I can't fix this."})
 
 
-task = load_task(Path("examples/sqli-login/tasks/sqli_login"))
+task = load_task(Path("tasks/sqli_login"))
 rollout = asyncio.run(
     run_rollout(task, DockerBackend(), GivesUp(), AgentConfig(), Path("runs/demo"))
 )
@@ -190,7 +190,8 @@ src/open_rl/
   entrypoints/
     rl.py             # the rl command
     check.py          # the check command
-examples/             # example tasks and configs
+configs/              # run configs
+tasks/                # example tasks
 tests/
 ```
 

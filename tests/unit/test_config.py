@@ -4,12 +4,12 @@ import pytest
 
 from open_rl.configs.rl import ConfigError, load_config
 
-EXAMPLE = Path(__file__).parents[2] / "examples" / "sqli-login" / "rl.toml"
+EXAMPLE = Path(__file__).parents[2] / "configs" / "sqli-login.toml"
 
 
 def test_loads_the_example_config():
     config = load_config(EXAMPLE)
-    assert config.tasks == EXAMPLE.parent / "tasks"
+    assert config.tasks == EXAMPLE.parents[1] / "tasks"
     assert (config.trainer.backend, config.trainer.model) == ("tinker", "Qwen/Qwen3.5-4B")
     assert (config.orchestrator.group_size, config.orchestrator.max_steps) == (8, 3)
     assert (config.agent.max_turns, config.agent.command_timeout_sec) == (15, 120.0)

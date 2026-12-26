@@ -19,8 +19,8 @@ pytestmark = pytest.mark.skipif(
     reason="Docker is not running",
 )
 
-EXAMPLE = Path(__file__).parents[2] / "examples" / "sqli-login"
-FIX = (EXAMPLE / "tasks" / "sqli_login" / "solution" / "login.py").read_text()
+ROOT = Path(__file__).parents[2]
+FIX = (ROOT / "tasks" / "sqli_login" / "solution" / "login.py").read_text()
 
 
 class HalfSolveTrainer:
@@ -48,7 +48,7 @@ class HalfSolveTrainer:
 
 def test_the_loop_trains_on_real_rollouts(tmp_path):
     config = replace(
-        load_config(EXAMPLE / "rl.toml"),
+        load_config(ROOT / "configs" / "sqli-login.toml"),
         orchestrator=OrchestratorConfig(group_size=4, groups_per_batch=1, max_steps=2),
     )
     trainer = HalfSolveTrainer()

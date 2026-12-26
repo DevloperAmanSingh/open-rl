@@ -6,7 +6,7 @@ from open_rl.env.harbor import load_task
 from open_rl.orchestrator.orchestrator import OrchestratorConfig, train
 from open_rl.types import Rollout, Turn
 
-TASK = load_task(Path(__file__).parents[2] / "examples" / "sqli-login" / "tasks" / "sqli_login")
+TASK = load_task(Path(__file__).parents[2] / "tasks" / "sqli_login")
 TURN = Turn((1,), (2,), (-0.5,), "stop", 0)
 
 

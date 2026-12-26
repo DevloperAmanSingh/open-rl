@@ -1,5 +1,5 @@
-# Train on the example task: uv run rl examples/sqli-login/rl.toml
-tasks = "tasks"
+# Train on the example task: uv run rl configs/sqli-login.toml
+tasks = "../tasks"
 
 [trainer]
 backend = "tinker"

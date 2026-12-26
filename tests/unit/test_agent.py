@@ -7,7 +7,7 @@ from open_rl.env.agent import AgentConfig, Episode, clip, run_agent
 from open_rl.env.harbor import load_task
 from open_rl.sandbox.base import ExecResult
 
-TASK = load_task(Path(__file__).parents[2] / "examples" / "sqli-login" / "tasks" / "sqli_login")
+TASK = load_task(Path(__file__).parents[2] / "tasks" / "sqli_login")
 
 
 def run(policy, sandbox=None, **config):
