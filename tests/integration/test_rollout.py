@@ -41,7 +41,7 @@ def test_a_model_that_fixes_the_bug_gets_reward_1(tmp_path):
     result = rollout(EXAMPLE, policy, tmp_path)
     assert (result.reward, result.stop_reason, result.error) == (1.0, "done", None)
     assert len(result.turns) == 4
-    assert "f\"SELECT role" in policy.seen[1][-1]["content"]  # it read the vulnerable file
+    assert 'f"SELECT role' in policy.seen[1][-1]["content"]  # it read the vulnerable file
     assert policy.seen[3][-1]["content"].startswith("exit code: 0")  # the task's tests pass
 
 

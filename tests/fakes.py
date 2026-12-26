@@ -44,8 +44,8 @@ class ScriptedPolicy:
 class FakeSandbox:
     """Records commands and answers each with the same result."""
 
-    def __init__(self, result: ExecResult = ExecResult("out\n", "", 0)) -> None:
-        self.result = result
+    def __init__(self, result: ExecResult | None = None) -> None:
+        self.result = result or ExecResult("out\n", "", 0)
         self.commands: list[str] = []
 
     async def exec(self, command, *, cwd=None, env=None, timeout_sec=None, user=None):

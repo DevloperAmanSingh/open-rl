@@ -41,8 +41,12 @@ def run(rewards: list, tmp_path, **config):
 
 def test_each_step_collects_scores_and_trains_once(tmp_path):
     history, trainer, _ = run(
-        [1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0], tmp_path, group_size=4, groups_per_batch=1, max_steps=2
-    )  # fmt: skip
+        [1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0],
+        tmp_path,
+        group_size=4,
+        groups_per_batch=1,
+        max_steps=2,
+    )
     assert [[s.advantage for s in batch] for batch in trainer.batches] == [
         [0.75, -0.25, -0.25, -0.25],
         [0.25, 0.25, 0.25, -0.75],
@@ -63,7 +67,11 @@ def test_a_step_with_nothing_to_learn_does_not_train(tmp_path):
     )
     assert trainer.batches == []
     [metrics] = history
-    assert (metrics["groups_trained"], metrics["broken_rollouts"], metrics["reward_mean"]) == (0, 2, 0.0)  # fmt: skip
+    assert (metrics["groups_trained"], metrics["broken_rollouts"], metrics["reward_mean"]) == (
+        0,
+        2,
+        0.0,
+    )
     assert "policy_version" not in metrics
 
 
@@ -74,6 +82,11 @@ def test_by_default_it_makes_one_pass_over_the_tasks(tmp_path):
 
 def test_rollouts_running_at_once_are_limited(tmp_path):
     _, _, most_running = run(
-        [1.0, 0.0] * 4, tmp_path, group_size=8, groups_per_batch=1, max_steps=1, max_parallel_rollouts=3
-    )  # fmt: skip
+        [1.0, 0.0] * 4,
+        tmp_path,
+        group_size=8,
+        groups_per_batch=1,
+        max_steps=1,
+        max_parallel_rollouts=3,
+    )
     assert most_running == 3

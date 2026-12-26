@@ -33,8 +33,12 @@ def in_sandbox(spec: SandboxSpec, check):
 
 def test_exec_returns_output_exit_code_env_cwd_and_user():
     async def check(sandbox):
-        result = await sandbox.exec("echo $GREETING; pwd; whoami; echo oops >&2; exit 3",
-                                    cwd="/tmp", env={"GREETING": "hi"}, user="nobody")  # fmt: skip
+        result = await sandbox.exec(
+            "echo $GREETING; pwd; whoami; echo oops >&2; exit 3",
+            cwd="/tmp",
+            env={"GREETING": "hi"},
+            user="nobody",
+        )
         assert result.stdout.split() == ["hi", "/tmp", "nobody"]
         assert (result.stderr.strip(), result.return_code, result.timed_out) == ("oops", 3, False)
         assert (await sandbox.exec("echo $FROM_SPEC; pwd")).stdout.split() == ["yes", "/srv"]

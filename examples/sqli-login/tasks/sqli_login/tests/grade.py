@@ -40,7 +40,7 @@ def run_submission() -> list | None:
 results = run_submission()
 expected = [case[2] for case in CASES]
 if isinstance(results, list) and len(results) == len(expected):
-    for (name, _, want), got in zip(CASES, results):
+    for (name, _, want), got in zip(CASES, results, strict=True):
         print("ok  " if got == want else "FAIL", repr(name), "expected", want, "got", got)
 else:
     print("FAIL the submitted login.py did not run")

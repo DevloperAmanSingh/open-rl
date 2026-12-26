@@ -48,7 +48,9 @@ class FakeSamplingClient:
     async def sample_async(self, prompt, num_samples, sampling_params):
         self.requests.append((prompt, sampling_params))
         logprobs = [-0.25] * len(self.tokens)
-        sequence = SimpleNamespace(tokens=self.tokens, logprobs=logprobs, stop_reason=self.stop_reason)  # fmt: skip
+        sequence = SimpleNamespace(
+            tokens=self.tokens, logprobs=logprobs, stop_reason=self.stop_reason
+        )
         return SimpleNamespace(sequences=[sequence])
 
 
