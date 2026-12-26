@@ -10,6 +10,7 @@ tinker = ["tinker", "tinker-cookbook"]
 
 [project.scripts]
 check = "open_rl.entrypoints.check:main"
+rl = "open_rl.entrypoints.rl:main"
 
 [build-system]
 requires = ["hatchling"]
