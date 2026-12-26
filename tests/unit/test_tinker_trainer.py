@@ -74,7 +74,11 @@ class FakeTrainingClient:
         return self.new_sampler
 
     async def save_state_async(self, name):
-        return done(SimpleNamespace(path=f"tinker://run/{name}"))
+        self.calls.append(("save_state", name))
+        return done(SimpleNamespace(path=f"tinker://run/weights/{name}"))
+
+    async def save_weights_for_sampler_async(self, name):
+        return done(SimpleNamespace(path=f"tinker://run/sampler_weights/{name}"))
 
 
 def trainer(sampler, training_client=None, context_window=4096) -> TinkerTrainer:
@@ -168,6 +172,8 @@ def test_train_step_refuses_an_empty_batch():
         asyncio.run(trainer(FakeSamplingClient(TOOL_CALL), FakeTrainingClient()).train_step([]))
 
 
-def test_save_returns_the_checkpoint_path():
-    policy = trainer(FakeSamplingClient(TOOL_CALL), FakeTrainingClient())
-    assert asyncio.run(policy.save("step-1")) == "tinker://run/step-1"
+def test_save_keeps_the_state_and_returns_the_path_a_policy_loads():
+    training_client = FakeTrainingClient()
+    policy = trainer(FakeSamplingClient(TOOL_CALL), training_client)
+    assert asyncio.run(policy.save("step-1")) == "tinker://run/sampler_weights/step-1"
+    assert training_client.calls == [("save_state", "step-1")]

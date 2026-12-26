@@ -39,5 +39,5 @@ class Trainer(Policy, Protocol):
         ...
 
     async def save(self, name: str) -> str:
-        """Save a checkpoint and return a reference that can load it again."""
+        """Save a checkpoint and return a reference a policy can be loaded from."""
         ...

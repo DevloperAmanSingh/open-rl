@@ -200,5 +200,9 @@ class TinkerTrainer(TinkerPolicy):
         }
 
     async def save(self, name: str) -> str:
-        response = await (await self._training_client.save_state_async(name))
-        return response.path
+        # The state is what a later training run resumes from. The sampler weights are
+        # what a policy loads, so that is the path handed back.
+        state = await self._training_client.save_state_async(name)
+        sampler = await self._training_client.save_weights_for_sampler_async(name)
+        await state
+        return (await sampler).path
