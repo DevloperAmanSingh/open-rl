@@ -1,0 +1,22 @@
+# Train on the example task: uv run rl examples/sqli-login/rl.toml
+tasks = "tasks"
+
+[trainer]
+backend = "tinker"
+model = "Qwen/Qwen3.5-4B"
+lora_rank = 32
+learning_rate = 1e-5
+
+[sandbox]
+backend = "docker"
+
+[agent]
+max_turns = 15
+max_tokens = 2048
+temperature = 1.0
+
+[orchestrator]
+group_size = 8          # attempts per task
+groups_per_batch = 1    # tasks per weight update
+max_steps = 3
+max_parallel_rollouts = 8
