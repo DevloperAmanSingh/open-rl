@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#59636e"/></marker></defs>
+<rect x="0.75" y="0.75" width="938.5" height="398.5" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="30" y="150" width="170" height="100" rx="10" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/>
+<text x="115.0" y="184.0" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Harbor tasks</text>
+<text x="115.0" y="205.0" text-anchor="middle" font-size="13" fill="#59636e">instruction</text>
+<text x="115.0" y="223.0" text-anchor="middle" font-size="13" fill="#59636e">Dockerfile, tests</text>
+<rect x="280" y="135" width="200" height="130" rx="10" fill="#fff8c5" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="380.0" y="175.0" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Orchestrator</text>
+<text x="380.0" y="196.0" text-anchor="middle" font-size="13" fill="#59636e">groups of attempts</text>
+<text x="380.0" y="214.0" text-anchor="middle" font-size="13" fill="#59636e">advantage = reward</text>
+<text x="380.0" y="232.0" text-anchor="middle" font-size="13" fill="#59636e">minus group mean</text>
+<rect x="570" y="30" width="340" height="150" rx="10" fill="#f6f8fa" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="586" y="54" font-size="13" font-weight="600" fill="#59636e">Sandbox (Docker)</text>
+<rect x="586" y="68" width="150" height="94" rx="10" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/>
+<text x="661.0" y="108.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Agent loop</text>
+<text x="661.0" y="129.0" text-anchor="middle" font-size="13" fill="#59636e">bash tool</text>
+<rect x="752" y="68" width="142" height="94" rx="10" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/>
+<text x="823.0" y="99.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Verifier</text>
+<text x="823.0" y="120.0" text-anchor="middle" font-size="13" fill="#59636e">runs tests,</text>
+<text x="823.0" y="138.0" text-anchor="middle" font-size="13" fill="#59636e">reads reward</text>
+<rect x="570" y="270" width="340" height="100" rx="10" fill="#fbefff" stroke="#c297ff" stroke-width="1.5"/>
+<text x="740.0" y="313.0" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Trainer (Tinker)</text>
+<text x="740.0" y="334.0" text-anchor="middle" font-size="13" fill="#59636e">sample  ·  train_step  ·  save</text>
+<path d="M 200 200 L 278 200" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)"/>
+<path d="M 480 170 L 520 170 L 520 95 L 568 95" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)"/>
+<text x="514" y="84" text-anchor="end" font-size="12.5" fill="#59636e">start attempts</text>
+<path d="M 570 140 L 545 140 L 545 200 L 482 200" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)"/>
+<text x="552" y="196" text-anchor="start" font-size="12.5" fill="#59636e">rollouts</text>
+<path d="M 480 235 L 520 235 L 520 320 L 568 320" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)"/>
+<text x="514" y="340" text-anchor="end" font-size="12.5" fill="#59636e">scored rollouts</text>
+<path d="M 661 164 L 661 268" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)" marker-start="url(#head)"/>
+<text x="672" y="222" text-anchor="start" font-size="12.5" fill="#59636e">prompt, reply tokens</text>
+<path d="M 736 115 L 750 115" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#head)"/>
+</svg>
