@@ -86,6 +86,10 @@ group_size = 8           # attempts per task
 groups_per_batch = 1     # tasks per weight update
 max_steps = 3
 max_parallel_rollouts = 8
+
+[eval]
+attempts_per_task = 8
+max_parallel_rollouts = 8
 ```
 
 Each step works like this:
@@ -108,6 +112,32 @@ Each run writes to `runs/<config>-<time>/`: `metrics.jsonl` has one line per ste
 | `broken_rollouts` | Attempts that failed for infrastructure reasons. |
 | `stop_reasons` | How attempts ended: `done`, `max_turns`, `length`, `parse_error`, `context` or `timeout`. |
 | `kl_sample_train` | Gap between the probabilities recorded when sampling and the ones the trainer computes. It should be close to 0. A large value means the trainer is not seeing the tokens the model saw. |
+
+## Evaluate
+
+`eval` runs the model on every task several times and reports the scores. No weights change. It reads the same config file as training.
+
+```bash
+uv run eval configs/sqli-login.toml                 # the base model
+uv run eval configs/sqli-login.toml <checkpoint>    # a trained model
+```
+
+The checkpoint is the path that `rl` prints at the end of a run. Score the base model before training and the checkpoint after it to see what the training changed.
+
+```
+open-rl/sqli-login: solved 3/8, reward 0.375
+All 1 tasks: solved 3/8, reward 0.375
+```
+
+| Result | Meaning |
+|---|---|
+| `solved` | Attempts with a reward of exactly 1. Partial credit does not count. |
+| `solve_rate` | `solved` divided by the attempts that were graded. |
+| `reward_mean` | Mean reward of the graded attempts, partial credit included. |
+| `broken` | Attempts that failed for infrastructure reasons. They are left out of both rates. |
+| `tasks_solved` | Tasks with at least one solved attempt. |
+
+Each run writes to `runs/<config>-eval-<time>/`: `results.json` has the scores overall and per task, and `rollouts.jsonl` has every attempt with its tokens.
 
 ## Run a model on a task
 
