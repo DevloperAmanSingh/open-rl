@@ -176,38 +176,6 @@ From `task.toml` it applies agent and verifier time limits, environment variable
 
 A task that uses docker-compose, multiple steps, healthchecks or a host allowlist is refused with an error that names the feature. open-rl does not run a task with part of its configuration ignored.
 
-## Layout
-
-```
-src/open_rl/
-  types.py            # Turn, Rollout and TrainSample, the records every component shares
-  orchestrator/
-    orchestrator.py   # the training loop
-    algo.py           # scoring a group of attempts
-  trainer/
-    base.py           # the Policy and Trainer interfaces
-    sequences.py      # rollouts as token sequences with a loss mask
-    tinker.py         # the Tinker backend
-  sandbox/
-    base.py           # the sandbox interface
-    docker.py         # local Docker containers
-  env/
-    harbor.py         # loads Harbor task folders
-    agent.py          # the agent loop and the bash tool
-    verifier.py       # runs the tests and reads the reward
-    trial.py          # sandbox, agent and grading for one attempt
-    rollout.py        # one attempt as a Rollout record
-  configs/
-    rl.py             # the config file
-  entrypoints/
-    rl.py             # the rl command
-    check.py          # the check command
-configs/              # run configs
-assets/               # README images
-tasks/                # example tasks
-tests/
-```
-
 ## Add a backend
 
 A sandbox provider implements `exec`, `upload_file`, `upload_dir`, `download_file`, `download_dir` and `stop`, plus a `start` method that creates the sandbox from a `SandboxSpec`. The method names follow Harbor's. See `src/open_rl/sandbox/docker.py` for a complete example.
