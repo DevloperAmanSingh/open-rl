@@ -2,7 +2,19 @@
 open-rl: reinforcement learning infrastructure for LLM agents
 </h3>
 
----
+<p align="center">
+  <a href="https://github.com/DevloperAmanSingh/open-rl/actions/workflows/tests.yml"><img src="https://github.com/DevloperAmanSingh/open-rl/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/DevloperAmanSingh/open-rl/actions/workflows/style.yml"><img src="https://github.com/DevloperAmanSingh/open-rl/actions/workflows/style.yml/badge.svg" alt="Style"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-blue" alt="Python 3.12+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+    <img src="assets/architecture-light.svg" alt="Harbor tasks go to the orchestrator, which starts attempts in sandboxes. The agent loop samples replies from the trainer, the verifier scores each attempt, and the orchestrator sends the scored rollouts to the trainer." width="820">
+  </picture>
+</p>
 
 open-rl is a small framework for reinforcement learning on LLM agents. An agent works on a task inside a sandbox, the task's test script scores the result, and the model is updated to make the attempts that scored well more likely.
 
@@ -191,6 +203,7 @@ src/open_rl/
     rl.py             # the rl command
     check.py          # the check command
 configs/              # run configs
+assets/               # README images
 tasks/                # example tasks
 tests/
 ```
@@ -208,6 +221,7 @@ A trainer also implements `train_step` and `save`. `train_step` receives rollout
 ```bash
 uv run pytest tests/unit         # no Docker needed
 uv run pytest tests/integration  # starts Docker containers
+uv run ruff check . && uv run ruff format .
 ```
 
 One test calls the real Tinker API, which can cost money, so it only runs when asked:
@@ -215,3 +229,9 @@ One test calls the real Tinker API, which can cost money, so it only runs when a
 ```bash
 OPEN_RL_LIVE_TINKER=1 TINKER_API_KEY=... uv run pytest tests/integration/test_tinker_live.py
 ```
+
+`uv run pre-commit install` runs the ruff checks before each commit. [AGENTS.md](AGENTS.md) has the rules for coding agents working in this repository.
+
+## License
+
+open-rl is licensed under the [Apache 2.0 license](LICENSE).
