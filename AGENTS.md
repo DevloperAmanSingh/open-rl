@@ -35,3 +35,28 @@ Run the tests for the code you changed. The Tinker live test costs money and onl
 - Every reply carries the `policy_version` of the weights that wrote it.
 - New behaviour comes with a test. Logic is tested with the fakes; anything that touches a real container gets an integration test.
 - Comments say why, not what. Keep the code short enough to read in one sitting.
+
+## Commit messages
+
+Every commit uses the Conventional Commits format:
+
+```
+<type>(<scope>): <summary>
+```
+
+- `type` is one of `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci` or `chore`.
+- `scope` is the part of the project the commit touches: `sandbox`, `env`, `trainer`, `orchestrator`, `config`, `cli`, `tasks`, `readme`, `agents`, `ci` or `deps`.
+- `summary` is lower case, in the imperative ("add", not "added"), has no full stop, and keeps the whole first line under 72 characters.
+
+Examples:
+
+```
+feat(sandbox): add modal backend
+fix(trainer): mask replies cut off at the token limit
+test(orchestrator): cover a step with no trainable group
+docs(readme): document the eval command
+ci(tests): run integration tests on python 3.13
+build(deps): bump tinker to 0.44
+```
+
+Keep commits small: one logical change each, with its tests in the same commit or the one right after. Push straight to `main`; this repository does not use pull requests for routine work.
