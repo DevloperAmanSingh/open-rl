@@ -46,7 +46,7 @@ Every commit uses the Conventional Commits format:
 ```
 
 - `type` is one of `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci` or `chore`.
-- `scope` is the part of the project the commit touches: `sandbox`, `env`, `trainer`, `orchestrator`, `config`, `cli`, `tasks`, `readme`, `agents`, `ci` or `deps`.
+- `scope` is the part of the project the commit touches: `sandbox`, `env`, `trainer`, `orchestrator`, `types`, `config`, `cli`, `tasks`, `readme`, `agents` or `deps`.
 - `summary` is lower case, in the imperative ("add", not "added"), has no full stop, and keeps the whole first line under 72 characters.
 
 Examples:
