@@ -11,6 +11,7 @@ uv run pytest tests/integration  # starts Docker containers
 uv run ruff check . && uv run ruff format .
 uv run check tasks               # the example task's grader: solution scores 1, doing nothing scores 0
 uv run rl configs/sqli-login.toml  # a training run, needs TINKER_API_KEY
+uv run eval configs/sqli-login.toml  # score a model without training, needs TINKER_API_KEY
 ```
 
 Run the tests for the code you changed. The Tinker live test costs money and only runs with `OPEN_RL_LIVE_TINKER=1`; do not set it unless asked.
@@ -21,8 +22,8 @@ Run the tests for the code you changed. The Tinker live test costs money and onl
 - `src/open_rl/sandbox/`: the `Sandbox` interface and its backends.
 - `src/open_rl/env/`: Harbor task loading, the agent loop, grading, and one attempt end to end.
 - `src/open_rl/trainer/`: the `Policy` and `Trainer` interfaces and their backends.
-- `src/open_rl/orchestrator/`: scoring and the training loop.
-- `src/open_rl/entrypoints/`: the `rl` and `check` commands.
+- `src/open_rl/orchestrator/`: scoring, the training loop and evaluation.
+- `src/open_rl/entrypoints/`: the `rl`, `eval` and `check` commands.
 - `tests/fakes.py`: a scripted model and a fake sandbox for tests.
 
 ## Rules
