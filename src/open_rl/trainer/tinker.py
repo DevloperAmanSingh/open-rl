@@ -1,4 +1,4 @@
-"""Trainer backed by Tinker, which holds the model and runs sampling and weight updates.
+"""Policy and trainer backed by Tinker, which holds the model and runs sampling and updates.
 
 Needs the `tinker` extra (uv sync --extra tinker) and TINKER_API_KEY in the environment.
 """
@@ -45,46 +45,41 @@ def _tensor(values: list, dtype: type) -> tinker.TensorData:
     return tinker.TensorData.from_numpy(np.array(values, dtype=dtype))
 
 
-class TinkerTrainer:
+async def _context_window(service: tinker.ServiceClient, model_name: str) -> int:
+    capabilities = await service.get_server_capabilities_async()
+    windows = {m.model_name: m.max_context_length for m in capabilities.supported_models}
+    if windows.get(model_name) is None:
+        raise ValueError(f"Tinker lists no context length for {model_name}. Pass one.")
+    return windows[model_name]
+
+
+class TinkerPolicy:
+    """Samples from a model on Tinker. The weights never change."""
+
     def __init__(
-        self,
-        training_client: tinker.TrainingClient,
-        sampling_client: tinker.SamplingClient,
-        renderer: Any,
-        context_window: int,
-        learning_rate: float,
+        self, sampling_client: tinker.SamplingClient, renderer: Any, context_window: int
     ) -> None:
-        self._training_client = training_client
         self._renderer = renderer
         self._context_window = context_window
-        self._learning_rate = learning_rate
         # Replaced together after each update, so a reply is always stamped with the
         # version of the weights that wrote it.
         self._sampler: tuple[tinker.SamplingClient, int] = (sampling_client, 0)
 
     @classmethod
     async def create(
-        cls,
-        model_name: str,
-        *,
-        lora_rank: int = 32,
-        learning_rate: float = 1e-5,
-        context_window: int | None = None,
-    ) -> "TinkerTrainer":
-        """Start a LoRA training run on model_name. context_window is looked up if not given."""
+        cls, model_name: str, *, checkpoint: str | None = None, context_window: int | None = None
+    ) -> "TinkerPolicy":
+        """Sample from model_name, or from a checkpoint of it that Trainer.save returned."""
         service = tinker.ServiceClient()
-        if context_window is None:
-            capabilities = await service.get_server_capabilities_async()
-            windows = {m.model_name: m.max_context_length for m in capabilities.supported_models}
-            context_window = windows.get(model_name)
-            if context_window is None:
-                raise ValueError(f"Tinker lists no context length for {model_name}. Pass one.")
-        training_client = await service.create_lora_training_client_async(
-            base_model=model_name, rank=lora_rank
+        if checkpoint is None:
+            sampling_client = await service.create_sampling_client(base_model=model_name)
+        else:
+            sampling_client = await service.create_sampling_client(model_path=checkpoint)
+        return cls(
+            sampling_client,
+            model_info.get_default_renderer(model_name),
+            context_window or await _context_window(service, model_name),
         )
-        sampling_client = await training_client.save_weights_and_get_sampling_client_async()
-        renderer = model_info.get_default_renderer(model_name)
-        return cls(training_client, sampling_client, renderer, context_window, learning_rate)
 
     @property
     def policy_version(self) -> int:
@@ -132,6 +127,41 @@ class TinkerTrainer:
         except (ParseError, ValueError) as error:
             return Sample(turn, raw, parse_error=str(error))
         return Sample(turn, message)
+
+
+class TinkerTrainer(TinkerPolicy):
+    """A TinkerPolicy that also trains a LoRA adapter on the model."""
+
+    def __init__(
+        self,
+        training_client: tinker.TrainingClient,
+        sampling_client: tinker.SamplingClient,
+        renderer: Any,
+        context_window: int,
+        learning_rate: float,
+    ) -> None:
+        super().__init__(sampling_client, renderer, context_window)
+        self._training_client = training_client
+        self._learning_rate = learning_rate
+
+    @classmethod
+    async def create(
+        cls,
+        model_name: str,
+        *,
+        lora_rank: int = 32,
+        learning_rate: float = 1e-5,
+        context_window: int | None = None,
+    ) -> "TinkerTrainer":
+        """Start a LoRA training run on model_name. context_window is looked up if not given."""
+        service = tinker.ServiceClient()
+        context_window = context_window or await _context_window(service, model_name)
+        training_client = await service.create_lora_training_client_async(
+            base_model=model_name, rank=lora_rank
+        )
+        sampling_client = await training_client.save_weights_and_get_sampling_client_async()
+        renderer = model_info.get_default_renderer(model_name)
+        return cls(training_client, sampling_client, renderer, context_window, learning_rate)
 
     async def train_step(self, samples: list[TrainSample]) -> dict[str, float]:
         datums = build_datums(samples)
