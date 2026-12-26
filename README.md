@@ -4,16 +4,17 @@ open-rl: reinforcement learning infrastructure for LLM agents
 
 ---
 
-open-rl is a small framework for reinforcement learning on LLM agents. An agent works on a task inside a sandbox, the task's test script scores the result, and the attempt is saved as the exact tokens a trainer learns from.
+open-rl is a small framework for reinforcement learning on LLM agents. An agent works on a task inside a sandbox, the task's test script scores the result, and the model is updated to make the attempts that scored well more likely.
 
 With open-rl you can:
 
 - Run any single-container task written in the [Harbor](https://github.com/harbor-framework/harbor) format.
 - Check a task before you use it. Its own solution must score 1 and an agent that does nothing must score 0.
 - Let a model work on a task with a bash tool and get back its token ids, log-probabilities and reward.
-- Connect your own model by writing one method, or another sandbox provider by writing six.
+- Train a LoRA adapter on those attempts with one command and one config file.
+- Swap the trainer or the sandbox provider. Each one sits behind a small interface.
 
-The code is plain Python with no runtime dependencies, and it is short enough to read in one sitting.
+The core is plain Python with no runtime dependencies. The Tinker trainer is an optional extra.
 
 ## Install
 
@@ -22,7 +23,8 @@ open-rl needs Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and a runni
 ```bash
 git clone https://github.com/DevloperAmanSingh/open-rl.git
 cd open-rl
-uv sync
+uv sync                  # sandboxes, tasks and the agent loop
+uv sync --extra tinker   # also the Tinker trainer
 ```
 
 ## Check a task
@@ -39,6 +41,61 @@ ok  nop    expected 0.0 got 0.0  open-rl/sqli-login
 ```
 
 Point it at a folder of tasks to check them all. Logs from each run are saved under `runs/check/`.
+
+## Train
+
+Training needs the `tinker` extra and a [Tinker](https://tinker-docs.thinkingmachines.ai) API key in `TINKER_API_KEY`. Tinker hosts the model and runs sampling and weight updates, so no local GPU is needed.
+
+```bash
+uv run rl examples/sqli-login/rl.toml
+```
+
+A run is described by one TOML file:
+
+```toml
+tasks = "tasks"          # a task folder or a folder of tasks, relative to this file
+
+[trainer]
+backend = "tinker"
+model = "Qwen/Qwen3.5-4B"
+lora_rank = 32
+learning_rate = 1e-5
+
+[sandbox]
+backend = "docker"
+
+[agent]
+max_turns = 15
+max_tokens = 2048        # per model reply
+temperature = 1.0
+
+[orchestrator]
+group_size = 8           # attempts per task
+groups_per_batch = 1     # tasks per weight update
+max_steps = 3
+max_parallel_rollouts = 8
+```
+
+Each step works like this:
+
+1. The orchestrator takes the next `groups_per_batch` tasks and runs `group_size` attempts at each one in parallel sandboxes.
+2. Every attempt is scored against the other attempts at the same task. Its advantage is its reward minus the group's mean reward.
+3. The trainer makes one weight update that raises the probability of the tokens in attempts with a positive advantage and lowers it for the rest.
+4. The next step samples from the updated weights.
+
+A group where every attempt got the same reward teaches nothing, so it is dropped. Attempts that broke are left out of the mean. If nothing is left in a step, the weights are not updated.
+
+Each run writes to `runs/<config>-<time>/`: `metrics.jsonl` has one line per step, `rollouts.jsonl` has every attempt with its tokens, and the test logs of each attempt sit in their own folders. A checkpoint is saved at the end and its path is printed.
+
+### What to watch in the metrics
+
+| Metric | Meaning |
+|---|---|
+| `reward_mean` | Mean reward of the step's attempts. This should rise as the model learns. |
+| `groups_trained` | Groups that had mixed rewards. If it stays at 0, the tasks are too easy or too hard for the model. |
+| `broken_rollouts` | Attempts that failed for infrastructure reasons. |
+| `stop_reasons` | How attempts ended: `done`, `max_turns`, `length`, `parse_error`, `context` or `timeout`. |
+| `kl_sample_train` | Gap between the probabilities recorded when sampling and the ones the trainer computes. It should be close to 0. A large value means the trainer is not seeing the tokens the model saw. |
 
 ## Run a model on a task
 
@@ -85,7 +142,7 @@ A real model returns a message with a `bash` tool call. open-rl runs the command
 |---|---|
 | `turns` | One `Turn` per model reply: the tokens it saw, the tokens it wrote, the log-probability of each written token, and the version of the weights that wrote it |
 | `reward` | The score from the task's tests, or `None` if the attempt broke |
-| `stop_reason` | `done`, `max_turns`, `length`, `context` or `timeout` |
+| `stop_reason` | `done`, `max_turns`, `length`, `parse_error`, `context` or `timeout` |
 | `error` | What broke, when something did |
 
 A sandbox failure or a crashing test script gives `reward = None` with an `error`. It is never recorded as a score of 0, so infrastructure problems can't be mistaken for wrong answers.
@@ -111,21 +168,29 @@ A task that uses docker-compose, multiple steps, healthchecks or a host allowlis
 
 ```
 src/open_rl/
-  types.py          # Turn and Rollout, the records every component shares
-  sandbox/
-    base.py         # the sandbox interface
-    docker.py       # local Docker containers
-  env/
-    harbor.py       # loads Harbor task folders
-    agent.py        # the agent loop and the bash tool
-    verifier.py     # runs the tests and reads the reward
-    trial.py        # sandbox, agent and grading for one attempt
-    rollout.py      # one attempt as a Rollout record
+  types.py            # Turn, Rollout and TrainSample, the records every component shares
+  orchestrator/
+    orchestrator.py   # the training loop
+    algo.py           # scoring a group of attempts
   trainer/
-    base.py         # the Policy interface a model implements
+    base.py           # the Policy and Trainer interfaces
+    sequences.py      # rollouts as token sequences with a loss mask
+    tinker.py         # the Tinker backend
+  sandbox/
+    base.py           # the sandbox interface
+    docker.py         # local Docker containers
+  env/
+    harbor.py         # loads Harbor task folders
+    agent.py          # the agent loop and the bash tool
+    verifier.py       # runs the tests and reads the reward
+    trial.py          # sandbox, agent and grading for one attempt
+    rollout.py        # one attempt as a Rollout record
+  configs/
+    rl.py             # the config file
   entrypoints/
-    check.py        # the check command
-examples/           # example tasks
+    rl.py             # the rl command
+    check.py          # the check command
+examples/             # example tasks and configs
 tests/
 ```
 
@@ -135,9 +200,17 @@ A sandbox provider implements `exec`, `upload_file`, `upload_dir`, `download_fil
 
 A model implements `Policy.sample`, as shown above. It owns the chat template: it turns the messages into tokens and parses the reply into a message with tool calls.
 
+A trainer also implements `train_step` and `save`. `train_step` receives rollouts with their advantages already computed, so it only has to turn them into a loss. `trainer/sequences.py` gives the token sequences and the mask of tokens the model wrote. See `src/open_rl/trainer/tinker.py`.
+
 ## Tests
 
 ```bash
 uv run pytest tests/unit         # no Docker needed
 uv run pytest tests/integration  # starts Docker containers
+```
+
+One test calls the real Tinker API, which can cost money, so it only runs when asked:
+
+```bash
+OPEN_RL_LIVE_TINKER=1 TINKER_API_KEY=... uv run pytest tests/integration/test_tinker_live.py
 ```
